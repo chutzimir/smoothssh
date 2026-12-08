@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:flutter/cupertino.dart'; 
+import 'package:material_ui/material_ui.dart';
+import 'package:cupertino_ui/cupertino_ui.dart'; 
 import 'package:uuid/uuid.dart';
 import '../models/connection.dart';
 import '../models/identity.dart';

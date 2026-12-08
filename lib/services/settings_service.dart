@@ -3,7 +3,7 @@ import '../theme/app_theme.dart';
 
 class SettingsService {
   final _storage = const FlutterSecureStorage(
-    aOptions: AndroidOptions(encryptedSharedPreferences: true),
+    aOptions: AndroidOptions(resetOnError: false),
   );
 
   Future<ThemeConfig> getThemeConfig() async {

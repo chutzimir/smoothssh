@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../models/identity.dart';
 import '../services/identity_service.dart';
 import 'identity_edit_screen.dart';

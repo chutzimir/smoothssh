@@ -4,7 +4,7 @@ import '../models/identity.dart';
 
 class IdentityService {
   final _storage = const FlutterSecureStorage(
-    aOptions: AndroidOptions(encryptedSharedPreferences: true),
+    aOptions: AndroidOptions(resetOnError: false),
   );
   
   final String _storageKey = 'smooth_ssh_identities_vault';

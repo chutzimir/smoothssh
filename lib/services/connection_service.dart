@@ -4,7 +4,7 @@ import '../models/connection.dart';
 
 class ConnectionService {
   final _storage = const FlutterSecureStorage(
-    aOptions: AndroidOptions(encryptedSharedPreferences: true),
+    aOptions: AndroidOptions(resetOnError: false),
   );
   
   final String _key = 'smooth_ssh_connections_list';

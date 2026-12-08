@@ -5,7 +5,7 @@ import '../models/snippet.dart';
 
 class SnippetService {
   final _storage = const FlutterSecureStorage(
-    aOptions: AndroidOptions(encryptedSharedPreferences: true),
+    aOptions: AndroidOptions(resetOnError: false),
   );
   
   final String _key = 'smooth_ssh_snippets_vault';

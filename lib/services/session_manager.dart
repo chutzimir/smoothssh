@@ -1,9 +1,10 @@
 import 'dart:convert';
 import 'dart:typed_data';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:xterm/xterm.dart';
 import 'package:dartssh2/dartssh2.dart';
 import 'package:flutter_background/flutter_background.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:uuid/uuid.dart';
 import '../models/connection.dart';
 import '../models/identity.dart';
@@ -100,6 +101,10 @@ class SessionManager extends ChangeNotifier {
           orElse: () => throw Exception('Identity not found in vault'),
         );
       }
+
+      // Android 17 blocks connections to LAN hosts without this permission.
+      // Carry on if it is denied, as hosts elsewhere remain reachable.
+      await Permission.accessLocalNetwork.request();
 
       terminal.write('\x1B[1;32m[SmoothSSH]\x1B[0m Connecting to ${conn.host}...\r\n');
 

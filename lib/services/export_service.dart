@@ -48,7 +48,9 @@ class ExportService {
     final file = File('${directory.path}/smoothssh_backup_$timestamp.smoothvault');
     await file.writeAsString(exportData);
 
-    await Share.shareXFiles([XFile(file.path)], text: 'SmoothSSH Encrypted Backup');
+    await SharePlus.instance.share(
+      ShareParams(files: [XFile(file.path)], text: 'SmoothSSH Encrypted Backup'),
+    );
   }
 
   Future<void> importVault(String filePath, String password) async {

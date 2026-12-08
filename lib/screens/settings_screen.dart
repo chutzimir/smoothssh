@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:file_picker/file_picker.dart'; 
 import '../services/settings_service.dart';
@@ -129,13 +129,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   Future<void> _handleImport() async {
     try {
-      final result = await FilePicker.platform.pickFiles(
+      final result = await FilePicker.pickFile(
         type: FileType.any, 
       );
 
-      if (result != null && result.files.single.path != null) {
+      if (result != null && result.path != null) {
         if (!mounted) return;
-        _showImportPasswordDialog(result.files.single.path!);
+        _showImportPasswordDialog(result.path!);
       }
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(

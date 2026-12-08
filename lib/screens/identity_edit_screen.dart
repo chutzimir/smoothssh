@@ -1,5 +1,5 @@
 import 'dart:io';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 import 'package:dartssh2/dartssh2.dart';
 import 'package:file_picker/file_picker.dart';
@@ -44,9 +44,9 @@ class _IdentityEditScreenState extends State<IdentityEditScreen> {
 
   Future<void> _importFile() async {
     try {
-      final result = await FilePicker.platform.pickFiles(type: FileType.any);
-      if (result != null && result.files.single.path != null) {
-        final file = File(result.files.single.path!);
+      final result = await FilePicker.pickFile(type: FileType.any);
+      if (result != null && result.path != null) {
+        final file = File(result.path!);
         final contents = await file.readAsString();
         setState(() {
           _keyController.text = contents;
