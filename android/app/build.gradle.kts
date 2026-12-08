@@ -5,6 +5,19 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Short commit hash, with "-dirty" if tracked files have uncommitted changes.
+// Empty when building outside a git checkout (e.g. from a source tarball).
+val gitCommit: String =
+    try {
+        providers.exec {
+            workingDir = rootDir
+            commandLine("git", "describe", "--always", "--dirty", "--exclude=*")
+            isIgnoreExitValue = true
+        }.standardOutput.asText.get().trim()
+    } catch (e: Exception) {
+        "" // git is not installed
+    }
+
 android {
     namespace = "com.example.smoothssh"
     compileSdk = flutter.compileSdkVersion
@@ -27,7 +40,7 @@ android {
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
-        versionName = flutter.versionName
+        versionName = flutter.versionName + if (gitCommit.isEmpty()) "" else "+$gitCommit"
     }
 
     buildTypes {
