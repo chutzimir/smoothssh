@@ -29,9 +29,9 @@ class LibrariesScreen extends StatelessWidget {
       url: 'https://pub.dev/packages/flutter_secure_storage',
     ),
     LibraryInfo(
-      name: 'flutter_background',
+      name: 'flutter_foreground_task',
       description: 'Persistent background execution and foreground service notifications.',
-      url: 'https://pub.dev/packages/flutter_background',
+      url: 'https://pub.dev/packages/flutter_foreground_task',
     ),
     LibraryInfo(
       name: 'local_auth',

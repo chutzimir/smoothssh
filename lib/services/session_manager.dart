@@ -3,7 +3,7 @@ import 'dart:typed_data';
 import 'package:material_ui/material_ui.dart';
 import 'package:xterm/xterm.dart';
 import 'package:dartssh2/dartssh2.dart';
-import 'package:flutter_background/flutter_background.dart';
+import 'package:flutter_foreground_task/flutter_foreground_task.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:uuid/uuid.dart';
 import '../models/connection.dart';
@@ -32,7 +32,7 @@ class SessionManager extends ChangeNotifier {
 
   final List<ActiveSession> sessions = [];
   String? activeSessionId;
-  bool _isBgActive = false;
+  Future<void> _bgUpdate = Future.value();
 
   ActiveSession? get activeSession {
     if (activeSessionId == null) return null;
@@ -48,33 +48,52 @@ class SessionManager extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> _enableBg(String label) async {
-    if (!_isBgActive) {
-      try {
-        final androidConfig = FlutterBackgroundAndroidConfig(
-          notificationTitle: "SmoothSSH Active",
-          notificationText: "Background sessions running...",
-          notificationImportance: AndroidNotificationImportance.normal,
-          notificationIcon: const AndroidResource(name: 'ic_launcher', defType: 'mipmap'),
-        );
-        bool initialized = await FlutterBackground.initialize(androidConfig: androidConfig);
-        if (initialized) {
-          _isBgActive = await FlutterBackground.enableBackgroundExecution();
+  /// Runs the foreground service, which keeps connections alive in the
+  /// background, for as long as there are sessions.
+  ///
+  /// Calls are queued so that overlapping starts and stops cannot leave it in
+  /// the wrong state.
+  Future<void> _updateBg() => _bgUpdate = _bgUpdate.then((_) async {
+        try {
+          final isRunning = await FlutterForegroundTask.isRunningService;
+          if (sessions.isNotEmpty && !isRunning) {
+            await _startBg();
+          } else if (sessions.isEmpty && isRunning) {
+            _checkBg(await FlutterForegroundTask.stopService());
+          }
+        } catch (e) {
+          debugPrint('BG Error: $e');
         }
-      } catch (e) {
-        debugPrint('BG Error: $e');
-      }
+      });
+
+  Future<void> _startBg() async {
+    if (!await FlutterForegroundTask.isIgnoringBatteryOptimizations) {
+      await FlutterForegroundTask.requestIgnoreBatteryOptimization();
     }
+
+    FlutterForegroundTask.init(
+      androidNotificationOptions: AndroidNotificationOptions(
+        channelId: 'ssh_sessions',
+        channelName: 'SSH sessions',
+        channelDescription: 'Shown while SSH sessions are open.',
+      ),
+      iosNotificationOptions: const IOSNotificationOptions(),
+      foregroundTaskOptions: ForegroundTaskOptions(
+        eventAction: ForegroundTaskEventAction.nothing(),
+        allowWifiLock: true,
+        // Sessions do not survive the app, so there is nothing to restart for.
+        allowAutoRestart: false,
+      ),
+    );
+    _checkBg(await FlutterForegroundTask.startService(
+      serviceTypes: [ForegroundServiceTypes.specialUse],
+      notificationTitle: 'SmoothSSH Active',
+      notificationText: 'Background sessions running...',
+    ));
   }
 
-  void _disableBg() {
-    if (_isBgActive && sessions.isEmpty) {
-      try {
-        FlutterBackground.disableBackgroundExecution();
-      } catch (e) {} finally {
-        _isBgActive = false;
-      }
-    }
+  void _checkBg(ServiceRequestResult result) {
+    if (result is ServiceRequestFailure) debugPrint('BG Error: ${result.error}');
   }
 
   Future<void> startSession(Connection conn, {Identity? directIdentity}) async {
@@ -89,7 +108,7 @@ class SessionManager extends ChangeNotifier {
     terminal.write('\x1B[1;32m[SmoothSSH]\x1B[0m Initializing...\r\n');
 
     try {
-      await _enableBg(conn.label);
+      await _updateBg();
 
       late final Identity identity;
       if (directIdentity != null) {
@@ -165,7 +184,7 @@ class SessionManager extends ChangeNotifier {
 
     if (sessions.isEmpty) {
       activeSessionId = null;
-      _disableBg();
+      _updateBg();
     } else if (activeSessionId == id) {
       activeSessionId = sessions.last.id;
     }
