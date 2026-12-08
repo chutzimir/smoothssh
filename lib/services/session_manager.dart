@@ -135,12 +135,17 @@ class SessionManager extends ChangeNotifier {
         session.shell!.resizeTerminal(width, height);
       };
 
-      await session.shell!.done;
+      // If the connection drops, dartssh2 never completes the shell's done
+      // future, so also wait on the client's.
+      await Future.any([session.shell!.done, session.client!.done]);
       terminal.write('\r\n\x1B[1;31m[SmoothSSH]\x1B[0m Session ended.\r\n');
 
     } catch (e) {
       terminal.write('\r\n\x1B[1;31m[Error]\x1B[0m ${e.toString()}\r\n');
     } finally {
+      // The terminal can outlive the connection; sending to it would throw.
+      terminal.onOutput = null;
+      terminal.onResize = null;
       session.isConnected = false;
       notifyListeners();
     }
