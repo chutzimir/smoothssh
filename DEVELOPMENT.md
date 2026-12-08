@@ -18,7 +18,7 @@ mise install
 ## 2. Android SDK packages
 
 ```bash
-mise x -- sh -c 'sdkmanager --sdk_root="$ANDROID_HOME" platform-tools platforms/android-37.0 build-tools/36.0.0 ndk/28.2.13676358'
+mise x -- sh -c 'android --no-metrics --sdk="$ANDROID_HOME" sdk install platform-tools platforms/android-37.0 build-tools/36.0.0 ndk/28.2.13676358'
 mise x -- flutter doctor
 ```
 
