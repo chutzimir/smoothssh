@@ -96,46 +96,52 @@ class _HomeScreenState extends State<HomeScreen> {
                   final conn = _connections[index];
                   return Container(
                     margin: const EdgeInsets.only(bottom: 12),
+                    clipBehavior: Clip.antiAlias,
                     decoration: BoxDecoration(
                       color: Theme.of(context).colorScheme.surface,
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(color: Theme.of(context).dividerColor),
                     ),
-                    child: ListTile(
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                      leading: CircleAvatar(
-                        backgroundColor: Theme.of(context).primaryColor.withOpacity(0.15),
-                        child: Icon(Icons.dns, color: Theme.of(context).primaryColor, size: 20),
-                      ),
-                      title: Text(conn.label, style: const TextStyle(fontWeight: FontWeight.bold)),
-                      subtitle: Text('${conn.host}:${conn.port}', style: const TextStyle(color: Colors.grey)),
-                      trailing: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          IconButton(
-                            icon: const Icon(Icons.edit_outlined, color: Colors.grey, size: 20),
-                            onPressed: () => _editConnection(conn),
-                          ),
-                          IconButton(
-                            icon: const Icon(Icons.delete_outline, color: Colors.grey, size: 20),
-                            onPressed: () => _confirmDelete(conn),
-                          ),
-                        ],
-                      ),
-                      onTap: () async {
-                        await _connectionService.incrementUsage(conn.id);
-                        if (context.mounted) {
-                          Navigator.push(
-                            context,
-                            CupertinoPageRoute(builder: (_) => const TerminalScreen()),
-                          ).then((_) => _loadConnections());
+                    // ListTile paints its ripple on the nearest Material, which the
+                    // decoration above would hide.
+                    child: Material(
+                      type: MaterialType.transparency,
+                      child: ListTile(
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                        leading: CircleAvatar(
+                          backgroundColor: Theme.of(context).primaryColor.withOpacity(0.15),
+                          child: Icon(Icons.dns, color: Theme.of(context).primaryColor, size: 20),
+                        ),
+                        title: Text(conn.label, style: const TextStyle(fontWeight: FontWeight.bold)),
+                        subtitle: Text('${conn.host}:${conn.port}', style: const TextStyle(color: Colors.grey)),
+                        trailing: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            IconButton(
+                              icon: const Icon(Icons.edit_outlined, color: Colors.grey, size: 20),
+                              onPressed: () => _editConnection(conn),
+                            ),
+                            IconButton(
+                              icon: const Icon(Icons.delete_outline, color: Colors.grey, size: 20),
+                              onPressed: () => _confirmDelete(conn),
+                            ),
+                          ],
+                        ),
+                        onTap: () async {
+                          await _connectionService.incrementUsage(conn.id);
+                          if (context.mounted) {
+                            Navigator.push(
+                              context,
+                              CupertinoPageRoute(builder: (_) => const TerminalScreen()),
+                            ).then((_) => _loadConnections());
                           
-                          Future.delayed(const Duration(milliseconds: 350), () {
-                            SessionManager().startSession(conn);
-                          });
-                        }
-                      },
-                      onLongPress: () => _editConnection(conn),
+                            Future.delayed(const Duration(milliseconds: 350), () {
+                              SessionManager().startSession(conn);
+                            });
+                          }
+                        },
+                        onLongPress: () => _editConnection(conn),
+                      ),
                     ),
                   );
                 },

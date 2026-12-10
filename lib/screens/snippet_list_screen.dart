@@ -124,40 +124,46 @@ class _SnippetListScreenState extends State<SnippetListScreen> {
                 final snippet = _snippets[index];
                 return Container(
                   margin: const EdgeInsets.only(bottom: 12),
+                  clipBehavior: Clip.antiAlias,
                   decoration: BoxDecoration(
                     color: Theme.of(context).colorScheme.surface,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(color: Colors.white10),
                   ),
-                  child: ListTile(
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                    leading: Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color: Theme.of(context).primaryColor.withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(8),
+                  // ListTile paints its ripple on the nearest Material, which the
+                  // decoration above would hide.
+                  child: Material(
+                    type: MaterialType.transparency,
+                    child: ListTile(
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      leading: Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: Theme.of(context).primaryColor.withOpacity(0.1),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Icon(Icons.code, color: Theme.of(context).primaryColor),
                       ),
-                      child: Icon(Icons.code, color: Theme.of(context).primaryColor),
-                    ),
-                    title: Text(snippet.label, style: const TextStyle(fontWeight: FontWeight.bold)),
-                    subtitle: Text(
-                      snippet.command,
-                      style: const TextStyle(fontFamily: 'monospace', color: Colors.grey, fontSize: 12),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    trailing: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        IconButton(
-                          icon: const Icon(Icons.edit_outlined, color: Colors.grey, size: 20),
-                          onPressed: () => _showEditDialog(snippet),
-                        ),
-                        IconButton(
-                          icon: const Icon(Icons.delete_outline, color: Colors.redAccent, size: 20),
-                          onPressed: () => _confirmDelete(snippet),
-                        ),
-                      ],
+                      title: Text(snippet.label, style: const TextStyle(fontWeight: FontWeight.bold)),
+                      subtitle: Text(
+                        snippet.command,
+                        style: const TextStyle(fontFamily: 'monospace', color: Colors.grey, fontSize: 12),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          IconButton(
+                            icon: const Icon(Icons.edit_outlined, color: Colors.grey, size: 20),
+                            onPressed: () => _showEditDialog(snippet),
+                          ),
+                          IconButton(
+                            icon: const Icon(Icons.delete_outline, color: Colors.redAccent, size: 20),
+                            onPressed: () => _confirmDelete(snippet),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 );

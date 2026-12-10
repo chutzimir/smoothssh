@@ -74,28 +74,34 @@ class LibrariesScreen extends StatelessWidget {
           final lib = _libraries[index];
           return Container(
             margin: const EdgeInsets.only(bottom: 12.0),
+            clipBehavior: Clip.antiAlias,
             decoration: BoxDecoration(
               color: Theme.of(context).colorScheme.surface,
               borderRadius: BorderRadius.circular(12),
               border: Border.all(color: Theme.of(context).dividerColor),
             ),
-            child: ListTile(
-              contentPadding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-              leading: Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: Theme.of(context).primaryColor.withOpacity(0.1),
-                  shape: BoxShape.circle,
+            // ListTile paints its ripple on the nearest Material, which the
+            // decoration above would hide.
+            child: Material(
+              type: MaterialType.transparency,
+              child: ListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+                leading: Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).primaryColor.withOpacity(0.1),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(Icons.code, color: Theme.of(context).primaryColor),
                 ),
-                child: Icon(Icons.code, color: Theme.of(context).primaryColor),
+                title: Text(lib.name, style: const TextStyle(fontWeight: FontWeight.bold)),
+                subtitle: Padding(
+                  padding: const EdgeInsets.only(top: 4.0),
+                  child: Text(lib.description, style: const TextStyle(fontSize: 12, color: Colors.grey, height: 1.3)),
+                ),
+                trailing: const Icon(Icons.open_in_new, color: Colors.grey, size: 18),
+                onTap: () => _launchUrl(context, lib.url),
               ),
-              title: Text(lib.name, style: const TextStyle(fontWeight: FontWeight.bold)),
-              subtitle: Padding(
-                padding: const EdgeInsets.only(top: 4.0),
-                child: Text(lib.description, style: const TextStyle(fontSize: 12, color: Colors.grey, height: 1.3)),
-              ),
-              trailing: const Icon(Icons.open_in_new, color: Colors.grey, size: 18),
-              onTap: () => _launchUrl(context, lib.url),
             ),
           );
         },

@@ -56,41 +56,47 @@ class _IdentityListScreenState extends State<IdentityListScreen> {
                     
                     return Container(
                       margin: const EdgeInsets.only(bottom: 12),
+                      clipBehavior: Clip.antiAlias,
                       decoration: BoxDecoration(
                         color: Theme.of(context).colorScheme.surface,
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(color: Colors.white10),
                       ),
-                      child: ListTile(
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                        leading: Container(
-                          padding: const EdgeInsets.all(10),
-                          decoration: BoxDecoration(
-                            color: (hasKey ? Colors.amber : Colors.green).withOpacity(0.1),
-                            shape: BoxShape.circle,
+                      // ListTile paints its ripple on the nearest Material, which the
+                      // decoration above would hide.
+                      child: Material(
+                        type: MaterialType.transparency,
+                        child: ListTile(
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                          leading: Container(
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                              color: (hasKey ? Colors.amber : Colors.green).withOpacity(0.1),
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              hasKey ? Icons.key : Icons.password, 
+                              color: hasKey ? Colors.amber : Colors.green,
+                              size: 20,
+                            ),
                           ),
-                          child: Icon(
-                            hasKey ? Icons.key : Icons.password, 
-                            color: hasKey ? Colors.amber : Colors.green,
-                            size: 20,
+                          title: Text(iden.nickname, style: const TextStyle(fontWeight: FontWeight.bold)),
+                          subtitle: Text(iden.username, style: const TextStyle(color: Colors.grey)),
+                          trailing: IconButton(
+                            icon: const Icon(Icons.delete_outline, color: Colors.redAccent, size: 20),
+                            onPressed: () async {
+                              await _service.deleteIdentity(iden.id);
+                              _load();
+                            },
                           ),
-                        ),
-                        title: Text(iden.nickname, style: const TextStyle(fontWeight: FontWeight.bold)),
-                        subtitle: Text(iden.username, style: const TextStyle(color: Colors.grey)),
-                        trailing: IconButton(
-                          icon: const Icon(Icons.delete_outline, color: Colors.redAccent, size: 20),
-                          onPressed: () async {
-                            await _service.deleteIdentity(iden.id);
-                            _load();
+                          onTap: () async {
+                            final result = await Navigator.push(
+                              context,
+                              MaterialPageRoute(builder: (_) => IdentityEditScreen(existingIdentity: iden)),
+                            );
+                            if (result == true) _load();
                           },
                         ),
-                        onTap: () async {
-                          final result = await Navigator.push(
-                            context,
-                            MaterialPageRoute(builder: (_) => IdentityEditScreen(existingIdentity: iden)),
-                          );
-                          if (result == true) _load();
-                        },
                       ),
                     );
                   },

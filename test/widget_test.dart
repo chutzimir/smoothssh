@@ -6,6 +6,11 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:smoothssh/main.dart';
 import 'package:smoothssh/models/known_host.dart';
+import 'package:smoothssh/screens/home_screen.dart';
+import 'package:smoothssh/screens/identity_list_screen.dart';
+import 'package:smoothssh/screens/known_hosts_screen.dart';
+import 'package:smoothssh/screens/libraries_screen.dart';
+import 'package:smoothssh/screens/snippet_list_screen.dart';
 import 'package:smoothssh/services/known_hosts_service.dart';
 import 'package:smoothssh/widgets/host_key_dialog.dart';
 
@@ -35,6 +40,62 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Build Box'), findsOneWidget);
     expect(find.text('build.example.com'), findsOneWidget);
+  });
+
+  // Each screen lists its rows as ListTiles on a coloured card. Flutter
+  // asserts, failing the test, if a tile's ink would be hidden by the card.
+  group('list screens render their rows', () {
+    final connection = {'id': 'c1', 'label': 'Build Box', 'host': 'build.example.com', 'identityId': 'i1'};
+
+    Future<void> render(WidgetTester tester, Widget screen) async {
+      await tester.pumpWidget(MaterialApp(home: screen));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('connections', (tester) async {
+      FlutterSecureStorage.setMockInitialValues({
+        'smooth_ssh_connections_list': jsonEncode([connection]),
+      });
+      await render(tester, const HomeScreen());
+      expect(find.text('Build Box'), findsOneWidget);
+    });
+
+    testWidgets('identities', (tester) async {
+      FlutterSecureStorage.setMockInitialValues({
+        'smooth_ssh_identities_vault': jsonEncode([
+          {'id': 'i1', 'nickname': 'Deploy', 'username': 'deploy'},
+        ]),
+      });
+      await render(tester, const IdentityListScreen());
+      expect(find.text('Deploy'), findsOneWidget);
+    });
+
+    testWidgets('snippets', (tester) async {
+      // An empty vault gets the default snippets.
+      await render(tester, const SnippetListScreen());
+      expect(find.text('Docker PS'), findsOneWidget);
+    });
+
+    testWidgets('known hosts', (tester) async {
+      FlutterSecureStorage.setMockInitialValues({
+        'smooth_ssh_known_hosts': jsonEncode([
+          KnownHost(
+            host: 'example.com',
+            port: 2222,
+            keyType: 'ssh-ed25519',
+            fingerprint: 'SHA256:AAAA',
+            addedAt: DateTime(2026),
+          ).toJson(),
+        ]),
+      });
+      await render(tester, const KnownHostsScreen());
+      expect(find.text('[example.com]:2222'), findsOneWidget);
+    });
+
+    testWidgets('libraries', (tester) async {
+      await render(tester, LibrariesScreen());
+      expect(find.byType(ListTile), findsWidgets);
+    });
   });
 
   group('host key dialog', () {
