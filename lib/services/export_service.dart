@@ -9,10 +9,12 @@ import 'package:share_plus/share_plus.dart';
 import '../models/identity.dart';
 import '../models/connection.dart';
 import '../models/snippet.dart';
+import '../models/known_host.dart';
 import '../theme/app_theme.dart';
 import 'connection_service.dart';
 import 'identity_service.dart';
 import 'snippet_service.dart';
+import 'known_hosts_service.dart';
 import 'settings_service.dart';
 
 class ExportService {
@@ -20,6 +22,7 @@ class ExportService {
     final identities = await IdentityService().getIdentities();
     final connections = await ConnectionService().getConnections();
     final snippets = await SnippetService().getSnippets();
+    final knownHosts = await KnownHostsService().getKnownHosts();
     final theme = await SettingsService().getThemeConfig();
 
     final rawData = jsonEncode({
@@ -28,6 +31,7 @@ class ExportService {
       'identities': identities.map((e) => e.toJson()).toList(),
       'connections': connections.map((e) => e.toJson()).toList(),
       'snippets': snippets.map((e) => e.toJson()).toList(),
+      'knownHosts': knownHosts.map((e) => e.toJson()).toList(),
       'theme': {'base': theme.baseTheme, 'accent': theme.accentColor},
     });
 
@@ -82,6 +86,13 @@ class ExportService {
     final snipService = SnippetService();
     for (var s in data['snippets'] ?? []) {
       await snipService.saveSnippet(Snippet.fromJson(s));
+    }
+
+    // A backup is trusted as much as the password protecting it, so its keys
+    // replace any on record for the same host and port.
+    final knownHostsService = KnownHostsService();
+    for (var h in data['knownHosts'] ?? []) {
+      await knownHostsService.trust(KnownHost.fromJson(h));
     }
 
     if (data['theme'] != null) {

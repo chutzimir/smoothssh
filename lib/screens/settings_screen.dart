@@ -3,6 +3,7 @@ import 'package:local_auth/local_auth.dart';
 import 'package:file_picker/file_picker.dart'; 
 import '../services/settings_service.dart';
 import '../services/export_service.dart';
+import 'known_hosts_screen.dart';
 import '../theme/app_theme.dart';
 import '../main.dart'; 
 
@@ -377,9 +378,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ],
               const Divider(height: 1),
               ListTile(
+                leading: const Icon(Icons.verified_user_outlined, color: Colors.grey),
+                title: const Text('Known Hosts'),
+                subtitle: const Text('Trusted server host keys', style: TextStyle(color: Colors.grey, fontSize: 12)),
+                trailing: const Icon(Icons.chevron_right, color: Colors.grey),
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const KnownHostsScreen()),
+                ),
+              ),
+              const Divider(height: 1),
+              ListTile(
                 leading: const Icon(Icons.upload_file, color: Colors.grey),
                 title: const Text('Export Encrypted Vault'),
-                subtitle: const Text('Backup connections and identities', style: TextStyle(color: Colors.grey, fontSize: 12)),
+                subtitle: const Text('Backup connections, identities and known hosts', style: TextStyle(color: Colors.grey, fontSize: 12)),
                 onTap: _showExportDialog,
               ),
               const Divider(height: 1),
