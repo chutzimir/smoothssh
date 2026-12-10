@@ -419,23 +419,29 @@ class _DashboardScreenState extends State<DashboardScreen> {
           final conn = members[index];
           return Container(
             margin: const EdgeInsets.only(bottom: 12),
+            clipBehavior: Clip.antiAlias,
             decoration: BoxDecoration(
               color: Theme.of(context).colorScheme.surface,
               borderRadius: BorderRadius.circular(12),
               border: Border.all(color: Theme.of(context).dividerColor),
             ),
-            child: ListTile(
-              leading: Icon(Icons.dns, color: Theme.of(context).primaryColor),
-              title: Text(conn.label, style: const TextStyle(fontWeight: FontWeight.bold)),
-              subtitle: Text(conn.host),
-              onTap: () {
-                Navigator.pop(context);
-                _connect(conn);
-              },
-              onLongPress: () async {
-                Navigator.pop(context);
-                await _editConnection(conn);
-              },
+            // ListTile paints its ripple on the nearest Material, which the
+            // decoration above would hide.
+            child: Material(
+              type: MaterialType.transparency,
+              child: ListTile(
+                leading: Icon(Icons.dns, color: Theme.of(context).primaryColor),
+                title: Text(conn.label, style: const TextStyle(fontWeight: FontWeight.bold)),
+                subtitle: Text(conn.host),
+                onTap: () {
+                  Navigator.pop(context);
+                  _connect(conn);
+                },
+                onLongPress: () async {
+                  Navigator.pop(context);
+                  await _editConnection(conn);
+                },
+              ),
             ),
           );
         },

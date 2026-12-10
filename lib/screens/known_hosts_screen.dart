@@ -81,31 +81,37 @@ class _KnownHostsScreenState extends State<KnownHostsScreen> {
                     final host = _hosts[index];
                     return Container(
                       margin: const EdgeInsets.only(bottom: 12),
+                      clipBehavior: Clip.antiAlias,
                       decoration: BoxDecoration(
                         color: Theme.of(context).colorScheme.surface,
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(color: Colors.white10),
                       ),
-                      child: ListTile(
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                        leading: Container(
-                          padding: const EdgeInsets.all(8),
-                          decoration: BoxDecoration(
-                            color: Theme.of(context).primaryColor.withValues(alpha: 0.1),
-                            borderRadius: BorderRadius.circular(8),
+                      // ListTile paints its ripple on the nearest Material, which the
+                      // decoration above would hide.
+                      child: Material(
+                        type: MaterialType.transparency,
+                        child: ListTile(
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                          leading: Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: Theme.of(context).primaryColor.withValues(alpha: 0.1),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Icon(Icons.verified_user_outlined, color: Theme.of(context).primaryColor),
                           ),
-                          child: Icon(Icons.verified_user_outlined, color: Theme.of(context).primaryColor),
-                        ),
-                        title: Text(host.displayName, style: const TextStyle(fontWeight: FontWeight.bold)),
-                        subtitle: Text(
-                          '${host.keyType}\n${host.fingerprint}',
-                          style: const TextStyle(fontFamily: 'monospace', color: Colors.grey, fontSize: 11),
-                        ),
-                        isThreeLine: true,
-                        trailing: IconButton(
-                          icon: const Icon(Icons.delete_outline, color: Colors.redAccent, size: 20),
-                          tooltip: 'Forget',
-                          onPressed: () => _confirmForget(host),
+                          title: Text(host.displayName, style: const TextStyle(fontWeight: FontWeight.bold)),
+                          subtitle: Text(
+                            '${host.keyType}\n${host.fingerprint}',
+                            style: const TextStyle(fontFamily: 'monospace', color: Colors.grey, fontSize: 11),
+                          ),
+                          isThreeLine: true,
+                          trailing: IconButton(
+                            icon: const Icon(Icons.delete_outline, color: Colors.redAccent, size: 20),
+                            tooltip: 'Forget',
+                            onPressed: () => _confirmForget(host),
+                          ),
                         ),
                       ),
                     );
