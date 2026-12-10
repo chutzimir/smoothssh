@@ -8,7 +8,13 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:uuid/uuid.dart';
 import '../models/connection.dart';
 import '../models/identity.dart';
+import '../models/known_host.dart';
 import 'identity_service.dart';
+import 'known_hosts_service.dart';
+
+/// Asks the user whether to trust a host key that is not on record, and
+/// returns whether they do.
+typedef HostKeyPrompter = Future<bool> Function(HostKeyCheck check);
 
 class ActiveSession {
   final String id;
@@ -33,6 +39,10 @@ class SessionManager extends ChangeNotifier {
   final List<ActiveSession> sessions = [];
   String? activeSessionId;
   Future<void> _bgUpdate = Future.value();
+
+  /// Asks the user about unknown and changed host keys. Without one, such
+  /// keys are rejected.
+  HostKeyPrompter? hostKeyPrompter;
 
   ActiveSession? get activeSession {
     if (activeSessionId == null) return null;
@@ -139,6 +149,12 @@ class SessionManager extends ChangeNotifier {
         username: identity.username,
         onPasswordRequest: () => identity.password ?? '',
         identities: keyPairs,
+        onVerifyHostKey: (type, fingerprint) => _verifyHostKey(
+          conn,
+          terminal,
+          type,
+          utf8.decode(fingerprint, allowMalformed: true),
+        ),
       );
 
       session.shell = await session.client!.shell(
@@ -172,6 +188,48 @@ class SessionManager extends ChangeNotifier {
       terminal.onResize = null;
       session.isConnected = false;
       notifyListeners();
+    }
+  }
+
+  /// Checks the server's host key against the known hosts, asking the user
+  /// when it is unknown or has changed. Fails closed: any error rejects it.
+  Future<bool> _verifyHostKey(Connection conn, Terminal terminal, String type, String fingerprint) async {
+    try {
+      final knownHosts = KnownHostsService();
+      final check = await knownHosts.check(conn.host, conn.port, type, fingerprint);
+
+      switch (check.status) {
+        case HostKeyStatus.trusted:
+          return true;
+        case HostKeyStatus.unknown:
+          terminal.write('\x1B[1;33m[SmoothSSH]\x1B[0m Unknown host key: $type $fingerprint\r\n');
+        case HostKeyStatus.changed:
+          terminal.write(
+            '\x1B[1;31m[SmoothSSH] WARNING: HOST KEY HAS CHANGED!\x1B[0m\r\n'
+            '  Known:     ${check.known!.keyType} ${check.known!.fingerprint}\r\n'
+            '  Presented: $type $fingerprint\r\n',
+          );
+      }
+
+      final prompter = hostKeyPrompter;
+      final accepted = prompter != null && await prompter(check);
+      if (!accepted) {
+        terminal.write('\x1B[1;31m[SmoothSSH]\x1B[0m Host key not trusted.\r\n');
+        return false;
+      }
+
+      await knownHosts.trust(KnownHost(
+        host: conn.host,
+        port: conn.port,
+        keyType: type,
+        fingerprint: fingerprint,
+        addedAt: DateTime.now(),
+      ));
+      terminal.write('\x1B[1;32m[SmoothSSH]\x1B[0m Host key added to known hosts.\r\n');
+      return true;
+    } catch (e) {
+      terminal.write('\x1B[1;31m[SmoothSSH]\x1B[0m Host key check failed: $e\r\n');
+      return false;
     }
   }
 

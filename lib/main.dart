@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'theme/app_theme.dart';
 import 'services/settings_service.dart';
+import 'services/session_manager.dart';
+import 'widgets/host_key_dialog.dart';
 import 'screens/dashboard_screen.dart';
 import 'screens/lock_screen.dart';
 
@@ -10,6 +12,9 @@ final ValueNotifier<ThemeConfig> themeNotifier = ValueNotifier(
 
 bool globalIsAppLocked = false;
 
+/// Lets services show dialogs, such as the host key prompt, over any screen.
+final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   
@@ -18,6 +23,13 @@ void main() async {
   themeNotifier.value = savedTheme;
   
   globalIsAppLocked = await settings.isAppLockEnabled();
+
+  SessionManager().hostKeyPrompter = (check) async {
+    final context = navigatorKey.currentContext;
+    // With nowhere to ask, reject the key rather than trust it blindly.
+    if (context == null || !context.mounted) return false;
+    return showHostKeyDialog(context, check);
+  };
   
   runApp(const SmoothSSHApp());
 }
@@ -63,6 +75,7 @@ class _SmoothSSHAppState extends State<SmoothSSHApp> with WidgetsBindingObserver
         
         return MaterialApp(
           title: 'SmoothSSH',
+          navigatorKey: navigatorKey,
           debugShowCheckedModeBanner: false,
           theme: currentTheme,
           
